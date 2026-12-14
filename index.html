@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<title>univers.ge — აბიტურიენტის AI მწვრთნელი</title>
+<meta name="claude:search" content="univers.ge: Georgian-language demo app for university applicants. The student picks a profession, university and faculty, then sees required subjects, a weekly study plan, practice tests, weak topics, progress bars and reminder settings. Sample data stands in for AI. Resembles a study planner or exam-prep app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;600;800&display=swap">
+<style>
+:root{--ink:#14213D;--paper:#F2F5F8;--card:#fff;--line:#D5DCE5;--teal:#0B7A75;--tealbg:#DDF1EF;--amber:#E8A317;--amberbg:#FDF0D2;--bad:#B93A0E;--on:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#E8ECF2;--paper:#0E1522;--card:#172033;--line:#2A3549;--teal:#3CC4BC;--tealbg:#143332;--amber:#F2B134;--amberbg:#352A10;--bad:#FF8A5C;--on:#0E1522}}
+:root[data-theme="dark"]{--ink:#E8ECF2;--paper:#0E1522;--card:#172033;--line:#2A3549;--teal:#3CC4BC;--tealbg:#143332;--amber:#F2B134;--amberbg:#352A10;--bad:#FF8A5C;--on:#0E1522}
+html{color-scheme:light dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.6 "Noto Sans Georgian","BPG Nino Mtavruli",sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:clamp(26px,6vw,38px);line-height:1.2;font-weight:800;margin:8px 0 12px}
+h2{font-size:20px;margin:24px 0 10px;font-weight:800}
+p{margin:0 0 12px;max-width:62ch}
+.brand{font-weight:800;font-size:18px;color:var(--teal)}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:12px 16px;text-align:left}
+button:focus-visible,select:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.pri{background:var(--teal);color:var(--on);border-color:var(--teal);font-weight:600;text-align:center}
+.pri:disabled{opacity:.45;cursor:not-allowed}
+.stack{display:grid;gap:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.opt.sel{border-color:var(--teal);background:var(--tealbg);font-weight:600}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px}
+.path{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-weight:600}
+.path span.sep{color:var(--teal)}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:16px 0;border-bottom:1.5px solid var(--line)}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:10px 12px;white-space:nowrap}
+.tabs button[aria-current="true"]{border-bottom-color:var(--teal);font-weight:800;color:var(--teal)}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--teal);border-radius:6px;transition:width .5s}
+.bar.weak i{background:var(--amber)}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.big{font-size:28px;font-weight:800}
+.chip{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;background:var(--tealbg);margin:2px 4px 2px 0}
+.chip.w{background:var(--amberbg)}
+.tip{background:var(--amberbg);border-left:5px solid var(--amber);padding:12px 14px;border-radius:8px;margin:16px 0}
+.ok{border-color:var(--teal);background:var(--tealbg)}
+.no{border-color:var(--bad)}
+.note{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px 16px;max-width:380px;margin-top:10px}
+select{font:inherit;width:100%;padding:12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+small,.muted{color:var(--ink);opacity:.7}
+ol.plan{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+ol.plan li{display:grid;grid-template-columns:110px 1fr;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:10px 14px}
+main{position:relative;z-index:1}
+body::before,body::after{content:"";position:fixed;z-index:0;border-radius:50%;filter:blur(70px);opacity:.25;pointer-events:none}
+body::before{width:380px;height:380px;background:var(--teal);top:-120px;right:-100px;animation:drift 14s ease-in-out infinite alternate}
+body::after{width:320px;height:320px;background:var(--amber);bottom:-120px;left:-100px;animation:drift 18s ease-in-out infinite alternate-reverse}
+@keyframes drift{to{transform:translate(-40px,50px) scale(1.15)}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes pop{50%{transform:scale(1.04)}}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@keyframes beat{50%{box-shadow:0 0 0 8px transparent}}
+h1{font-size:clamp(30px,8vw,52px);letter-spacing:-.01em}
+.brand::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--amber);margin-right:8px;box-shadow:0 0 0 4px var(--tealbg);animation:beat 2.4s ease-in-out infinite}
+.card{box-shadow:0 10px 24px -16px rgba(20,33,61,.4)}
+button{transition:transform .15s,border-color .15s,box-shadow .15s}
+button:not(:disabled):hover{transform:translateY(-2px);border-color:var(--teal);box-shadow:0 8px 18px -8px rgba(11,122,117,.45)}
+button:active{transform:scale(.98)}
+.tabs button{transition:color .2s,border-color .2s}
+.tabs button:hover{transform:none;box-shadow:none}
+.bar i{background:linear-gradient(90deg,var(--teal),#4CC9B0)}
+.bar.weak i{background:linear-gradient(90deg,var(--amber),#F6C85F)}
+.big{font-variant-numeric:tabular-nums}
+.ok{animation:pop .4s}
+.no{animation:shake .4s}
+.anim>:not(.stack):not(.grid):not(ol){animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+.anim :is(.stack,.grid,ol.plan)>*{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+.anim>:nth-child(2){animation-delay:.07s}.anim>:nth-child(3){animation-delay:.14s}.anim>:nth-child(4){animation-delay:.21s}
+.anim :is(.stack,.grid,ol.plan)>:nth-child(1){animation-delay:.12s}.anim :is(.stack,.grid,ol.plan)>:nth-child(2){animation-delay:.19s}.anim :is(.stack,.grid,ol.plan)>:nth-child(3){animation-delay:.26s}.anim :is(.stack,.grid,ol.plan)>:nth-child(4){animation-delay:.33s}.anim :is(.stack,.grid,ol.plan)>:nth-child(5){animation-delay:.4s}.anim :is(.stack,.grid,ol.plan)>:nth-child(6){animation-delay:.47s}.anim :is(.stack,.grid,ol.plan)>:nth-child(7){animation-delay:.54s}
+.anim .bar i{transform-origin:left;animation:grow 1s .35s cubic-bezier(.2,.7,.2,1) both}
+.hero3d{height:min(300px,56vw);margin:0 0 4px}
+.hero3d canvas{display:block;width:100%!important;height:100%!important}
+.card{transition:transform .2s ease-out}
+@property --p{syntax:'<number>';inherits:false;initial-value:0}
+:root:root{--ink:#EEF2FF;--paper:#080C1A;--card:rgba(255,255,255,.055);--line:rgba(255,255,255,.12);--teal:#7FE7D9;--tealbg:rgba(127,231,217,.13);--amber:#FFB454;--amberbg:rgba(255,180,84,.13);--bad:#FF8A6B;--on:#080C1A}
+body{background:radial-gradient(1100px 600px at 85% -10%,#1B1550 0,transparent 60%),radial-gradient(900px 500px at -10% 110%,#0B3B4A 0,transparent 60%),#080C1A}
+body::before{background:#7C6CFF;opacity:.3}body::after{background:#2FD5E8;opacity:.18}
+main{max-width:980px;padding-bottom:120px}
+h1{font-weight:800;letter-spacing:-.02em}
+.card{background:var(--card);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:22px;border-color:var(--line);box-shadow:0 20px 40px -26px #000}
+button{border-radius:14px}
+.pri{background:linear-gradient(120deg,#8E80FF,#35DCEF);border:0;color:#080C1A;font-weight:800;border-radius:99px;padding:14px 22px}
+.opt{padding:20px 18px;font-weight:600}
+.opt.sel{background:linear-gradient(120deg,rgba(142,128,255,.28),rgba(53,220,239,.2));border-color:#8E80FF}
+select{background:#131B36;color:var(--ink);border-radius:14px}
+.tip{border:1px solid var(--line);border-left:5px solid var(--amber);border-radius:18px}
+ol.plan li{border-radius:16px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+ol.plan li b{color:var(--teal)}
+.tabs{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));margin:auto;width:max-content;max-width:calc(100% - 24px);z-index:20;background:rgba(18,25,52,.72);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:99px;padding:6px;gap:4px;box-shadow:0 18px 40px -12px #000}
+.tabs button{border:0;border-radius:99px;padding:10px 16px}
+.tabs button[aria-current="true"]{background:linear-gradient(120deg,#8E80FF,#35DCEF);color:#080C1A}
+.anim>nav.tabs.tabs.tabs{animation:none}
+.bento{grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+.sub{display:flex;gap:16px;align-items:center}
+.ring{--p:0;flex:none;width:92px;height:92px;border-radius:50%;display:grid;place-items:center;position:relative;background:conic-gradient(#8E80FF,#35DCEF calc(var(--p)*1%),rgba(255,255,255,.1) calc(var(--p)*1%))}
+.ring.weak{background:conic-gradient(#FF8A4C,#FFB454 calc(var(--p)*1%),rgba(255,255,255,.1) calc(var(--p)*1%))}
+.ring::before{content:"";position:absolute;inset:9px;border-radius:50%;background:#0D1430}
+.ring span{position:relative;font-weight:800;font-size:20px}
+.anim .ring{animation:ringin 1.2s .3s cubic-bezier(.2,.7,.2,1) both}
+@keyframes ringin{from{--p:0}}
+[data-v=start]{text-align:center}
+[data-v=start] .hero3d{height:min(380px,76vw)}
+[data-v=start] p{margin-left:auto;margin-right:auto}
+[data-v=start] .stack{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));max-width:600px;margin:22px auto 0}
+[data-v=start] button{text-align:center}
+[data-v=pick] .grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+html{color-scheme:light}
+:root:root:root{--ink:#111827;--paper:#F9FAFB;--card:#fff;--line:#E5E7EB;--teal:#4F46E5;--tealbg:#EEF2FF;--amber:#F59E0B;--amberbg:#FEF3C7;--bad:#DC2626;--on:#fff}
+body{background:var(--paper)}
+body::before{background:#4F46E5;opacity:.12}body::after{background:#10B981;opacity:.1}
+.card{box-shadow:0 4px 12px -4px rgba(17,24,39,.12)}
+.pri{background:#4F46E5;color:#fff;border-radius:10px;padding:12px 22px}
+.pri:hover{background:#4338CA}
+.opt.sel{background:#EEF2FF;border-color:#4F46E5}
+select{background:#fff}
+.tabs{background:rgba(255,255,255,.9);box-shadow:0 10px 30px -10px rgba(17,24,39,.3)}
+.tabs button[aria-current="true"]{background:#4F46E5;color:#fff}
+.ring{background:conic-gradient(#4F46E5,#10B981 calc(var(--p)*1%),#E5E7EB calc(var(--p)*1%))}
+.ring.weak{background:conic-gradient(#F59E0B,#FBBF24 calc(var(--p)*1%),#E5E7EB calc(var(--p)*1%))}
+.ring::before{background:#fff}
+.ok{border-color:#10B981;background:#D1FAE5}.no{border-color:#DC2626;background:#FEE2E2}
+.lp .hero3d{height:min(300px,60vw)}
+.lp-h{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 0 8px}
+.lp-nav{display:flex;gap:4px}
+.lp-nav button{border:0;background:none;opacity:.75;padding:8px 10px}
+.lp .badge{display:inline-block;background:#EEF2FF;color:#4F46E5;padding:6px 14px;border-radius:20px;font-size:14px;font-weight:700;margin-bottom:14px}
+.hero-b{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.lp section{padding:64px 0 0}
+.lp h2{font-size:28px;text-align:center;margin:0 0 8px}
+.lp .sub2{margin:0 auto 28px;opacity:.7}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;text-align:left}
+.g3 h3{margin:8px 0}.g3 .ic{font-size:30px}
+.pills{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.pills span{background:#fff;border:1px solid var(--line);padding:10px 18px;border-radius:99px;font-weight:600}
+.demo{max-width:640px;margin:0 auto;text-align:left;border:2px solid #4F46E5}
+.lp .qo{display:block;width:100%;margin:8px 0;text-align:left}
+#fb{display:none;margin-top:14px;padding:14px;border-radius:12px;font-size:15px}
+.endcta{background:#111827;color:#fff;border-radius:24px;padding:44px 20px;margin-top:64px}
+.endcta h3{font-size:24px;margin:0 0 8px}.endcta p{color:#9CA3AF}
+@media (max-width:600px){.lp-nav{display:none}}
+html{scroll-behavior:smooth}
+.fx{margin-top:14px;padding:16px;border-radius:16px;border:1.5px solid var(--line)}
+.fx.good{background:#D1FAE5;border-color:#10B981;animation:pop .5s}
+.fx.bad{background:#FEF3C7;border-color:#F59E0B;animation:rise .5s}
+.fx p{margin:6px 0 0}
+.chk{float:left;margin-right:12px}
+.chk circle{stroke-dasharray:152;stroke-dashoffset:152;animation:dash .6s forwards}
+.chk path{stroke-dasharray:40;stroke-dashoffset:40;animation:dash .5s .25s forwards}
+@keyframes dash{to{stroke-dashoffset:0}}
+.tg{flex:none;width:42px;height:42px;padding:0;border-radius:50%;text-align:center;font-size:19px;line-height:1}
+.tg.fl{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:12px;z-index:30}
+.lp-h .lp-nav{order:2}.lp-h .tg{order:3}.lp-h>.pri{order:4}
+.qz{max-width:680px;margin:0 auto;text-align:left}
+.subs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.subs button{padding:22px 18px;font-weight:800;font-size:18px;text-align:center}
+.qh{display:flex;justify-content:space-between;font-size:14px}
+.pg{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 16px}
+.pg i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#4F46E5,#10B981);transform-origin:left}
+.pg i.a{animation:pgin .7s cubic-bezier(.2,.7,.2,1)}
+@keyframes pgin{from{transform:scaleX(0)}}
+.qz h3{font-size:19px;margin:0 0 10px}
+.qz .qo{display:block;width:100%;margin:8px 0;text-align:left}
+.qz .qo.sel{border-color:#4F46E5;background:var(--tealbg)}
+.qz .qo:disabled{cursor:default;opacity:1}
+.hbtn{padding:8px 14px;font-size:14px;margin-top:6px}
+.hbox{margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--amberbg);border-left:4px solid var(--amber);animation:rise .4s}
+.think{display:flex;gap:10px;align-items:center;margin-top:14px;font-weight:600;color:var(--teal)}
+.spin{width:18px;height:18px;border:3px solid var(--line);border-top-color:#4F46E5;border-radius:50%;animation:rot .7s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.score{font-size:56px;font-weight:800;text-align:center;line-height:1.1}
+.rec{background:var(--tealbg);border-radius:14px;padding:14px 16px;margin:14px 0}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.acts button{flex:1;min-width:150px;text-align:center}
+html[data-theme=dark]{color-scheme:dark}
+html[data-theme=dark]:root:root{--ink:#E8ECF2;--paper:#0B1020;--card:#151C33;--line:#2A3555;--teal:#9A95FF;--tealbg:#1E2147;--amber:#FBBF24;--amberbg:#3A2E10;--bad:#FF8A6B;--on:#0B1020}
+html[data-theme=dark] .ring{background:conic-gradient(#8B85FF,#10B981 calc(var(--p)*1%),#2A3555 calc(var(--p)*1%))}
+html[data-theme=dark] .ring.weak{background:conic-gradient(#F59E0B,#FBBF24 calc(var(--p)*1%),#2A3555 calc(var(--p)*1%))}
+html[data-theme=dark] .ring::before{background:#151C33}
+html[data-theme=dark] select{background:#151C33}
+html[data-theme=dark] .tabs{background:rgba(21,28,51,.92)}
+html[data-theme=dark] .pills span{background:var(--card)}
+html[data-theme=dark] .ok,html[data-theme=dark] .fx.good{background:#064E3B}
+html[data-theme=dark] .no{background:#4C1D1D}
+html[data-theme=dark] .fx.bad{background:#3A2E10}
+html[data-theme=dark] .lp .badge{background:#1E2147;color:#B7B3FF}
+html[data-theme=dark] .opt.sel{background:#1E2147}
+html[data-theme=dark] .endcta{background:#151C33;border:1px solid var(--line)}
+html[data-theme=dark] body::before{opacity:.22}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.chk path,.chk circle{stroke-dashoffset:0}}
+
+body{background:linear-gradient(160deg,#E8F3FF 0%,#E4E7FF 48%,#F0E6FF 100%) fixed}
+html[data-theme=dark] body{background:linear-gradient(180deg,#040817 0%,#0A1236 55%,#160F47 100%) fixed}
+body::before,body::after{display:none}
+:root:root:root{--card:rgba(255,255,255,.84)}
+html[data-theme=dark]:root:root{--card:rgba(21,28,51,.8)}
+.ft{margin-top:28px;padding:18px 0 8px;text-align:center;font-weight:600;opacity:.8}
+.brand{letter-spacing:.2px}
+.bk{display:inline-flex;align-items:center;gap:6px;margin:0 0 14px;padding:9px 16px;border-radius:99px;border:2px solid var(--teal);color:var(--teal);background:transparent;font-weight:700;font-size:14px}
+.bk:hover{background:var(--teal);color:var(--on)}
+.nav2{display:flex;gap:10px;margin-top:14px}
+.nav2 .prv{flex:1;text-align:center;border:2px solid var(--teal);color:var(--teal);font-weight:700;background:transparent}
+.nav2 .prv:hover:not(:disabled){background:var(--teal);color:var(--on)}
+.nav2 .pri{flex:2;text-align:center}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+var GEN={'ქართული':'ქართულის','ინგლისური':'ინგლისურის','ისტორია':'ისტორიის','მათემატიკა':'მათემატიკის','ბიოლოგია':'ბიოლოგიის','ქიმია':'ქიმიის'};
+var LOC={'ქართული':'ქართულში','ინგლისური':'ინგლისურში','ისტორია':'ისტორიაში','მათემატიკა':'მათემატიკაში','ბიოლოგია':'ბიოლოგიაში','ქიმია':'ქიმიაში'};
+var SUBJ={
+'ქართული':{t:[['ბრუნვები',40],['ზმნის დრო',55],['ლიტერატურა',50]],q:[['ბრუნვები','რა ბრუნვაშია სიტყვა „წიგნმა“?',['სახელობითი','მოთხრობითი','მიცემითი','ნათესაობითი'],1],['ზმნის დრო','რომელ დროშია ზმნა „ვისწავლი“?',['აწმყო','მომავალი','წყვეტილი','უწყვეტელი'],1],['ლიტერატურა','ვინ არის „ვეფხისტყაოსნის“ ავტორი?',['ილია ჭავჭავაძე','აკაკი წერეთელი','შოთა რუსთაველი','ვაჟა-ფშაველა'],2]]},
+'ინგლისური':{t:[['გრამატიკა',60],['პირობითი წინადადებები',70],['ლექსიკა',55]],q:[['გრამატიკა','She ___ to school every day.',['go','goes','going','gone'],1],['პირობითი წინადადებები','If I ___ rich, I would travel.',['were','am','will be','been'],0],['ლექსიკა','რომელია სიტყვა „big“-ის სინონიმი?',['tiny','large','quiet','slow'],1]]},
+'ისტორია':{t:[['ანტიკური და ადრეული შუა საუკუნეები',80],['ოქროს ხანა',70],['თანამედროვე ისტორია',78]],q:[['ანტიკური და ადრეული შუა საუკუნეები','ლეგენდის მიხედვით, ვინ დააარსა თბილისი?',['ვახტანგ გორგასალმა','დავით აღმაშენებელმა','ერეკლე მეორემ','გიორგი სააკაძემ'],0],['ოქროს ხანა','რომელი მეფის დროს მიაღწია საქართველომ ძლიერების მწვერვალს 1184–1213 წლებში?',['დავით აღმაშენებელი','თამარ მეფე','ერეკლე II','გიორგი V'],1],['თანამედროვე ისტორია','რომელ წელს გამოცხადდა დემოკრატიული რესპუბლიკა საქართველო?',['1801','1918','1921','1991'],1]]},
+'მათემატიკა':{t:[['განტოლებები',52],['პროცენტები',45],['ფესვები',60]],q:[['განტოლებები','ამოხსენი: 2x + 6 = 14',['x = 3','x = 4','x = 5','x = 10'],1],['პროცენტები','რამდენია 200-ის 15%?',['15','20','30','35'],2],['ფესვები','რის ტოლია √144?',['11','12','14','72'],1]]},
+'ბიოლოგია':{t:[['უჯრედი',65],['გენეტიკა',50],['მცენარეები',70]],q:[['უჯრედი','რომელი ორგანოიდია უჯრედის „ენერგეტიკული სადგური“?',['რიბოსომა','მიტოქონდრია','ბირთვი','ვაკუოლა'],1],['გენეტიკა','რამდენი ქრომოსომაა ადამიანის სხეულის უჯრედში?',['23','44','46','48'],2],['მცენარეები','სად მიმდინარეობს ფოტოსინთეზი?',['ქლოროპლასტებში','მიტოქონდრიაში','ბირთვში','ლიზოსომაში'],0]]},
+'ქიმია':{t:[['ფორმულები',40],['პერიოდული სისტემა',55],['მჟავები და ფუძეები',45]],q:[['ფორმულები','რომელია წყლის ქიმიური ფორმულა?',['CO2','H2O','NaCl','O2'],1],['პერიოდული სისტემა','რომელი ელემენტის სიმბოლოა Na?',['აზოტი','ნატრიუმი','ნეონი','ნიკელი'],1],['მჟავები და ფუძეები','რა გარემოა pH 7-ზე?',['მჟავა','ნეიტრალური','ტუტე','მარილიანი'],1]]}
+};
+var PROF={
+ir:{n:'საერთაშორისო ურთიერთობები',s:['ქართული','ინგლისური','ისტორია'],u:[['თავისუფალი უნივერსიტეტი','საერთაშორისო ურთიერთობები'],['თბილისის სახელმწიფო უნივერსიტეტი','სოციალურ და პოლიტიკურ მეცნიერებათა ფაკულტეტი']]},
+med:{n:'მედიცინა',s:['ქართული','ინგლისური','ბიოლოგია','ქიმია'],u:[['თბილისის სახელმწიფო სამედიცინო უნივერსიტეტი','სამკურნალო ფაკულტეტი'],['თბილისის სახელმწიფო უნივერსიტეტი','მედიცინის ფაკულტეტი']]},
+cs:{n:'პროგრამირება',s:['ქართული','ინგლისური','მათემატიკა'],u:[['თბილისის სახელმწიფო უნივერსიტეტი','ზუსტ და საბუნებისმეტყველო მეცნიერებათა ფაკულტეტი'],['საქართველოს ტექნიკური უნივერსიტეტი','ინფორმატიკისა და მართვის სისტემების ფაკულტეტი']]},
+law:{n:'სამართალი',s:['ქართული','ინგლისური','ისტორია'],u:[['თბილისის სახელმწიფო უნივერსიტეტი','იურიდიული ფაკულტეტი'],['თავისუფალი უნივერსიტეტი','სამართლის სკოლა']]},
+econ:{n:'ეკონომიკა',s:['ქართული','ინგლისური','მათემატიკა'],u:[['თბილისის სახელმწიფო უნივერსიტეტი','ეკონომიკისა და ბიზნესის ფაკულტეტი'],['საქართველოს ტექნიკური უნივერსიტეტი','ბიზნეს-ინჟინერინგის ფაკულტეტი']]}
+};
+var IQ=[['თავისუფალ დროს რას აკეთებ სიამოვნებით?',[['ახალ ამბებზე ვმსჯელობ','ir'],['ლოგიკურ ამოცანებს ვხსნი','cs'],['ვეხმარები ადამიანებს ჯანმრთელობაში','med'],['კანონებსა და სამართლიანობაზე ვკამათობ','law']]],
+['რომელი თემა გიტაცებს ყველაზე მეტად?',[['ფულისა და ბიზნესის დაგეგმვა','econ'],['აპების და პროგრამების შექმნა','cs'],['ადამიანის ორგანიზმი','med'],['სხვა ქვეყნები და დიპლომატია','ir']]],
+['რომელი სამუშაო მოგწონს მეტად?',[['დიპლომატი','ir'],['ექიმი','med'],['იურისტი','law'],['ბიზნეს-ანალიტიკოსი','econ']]]];
+var DAYS=['ორშაბათი','სამშაბათი','ოთხშაბათი','ხუთშაბათი','პარასკევი','შაბათი','კვირა'];
+var FREQ=[['daily','ყოველდღე'],['three','კვირაში 3-ჯერ'],['weekly','კვირაში ერთხელ']];
+var S={view:'start',prof:null,uni:0,tab:'home',sc:{},freq:'daily',quiz:null,it:{i:0,tally:{}}};
+var A=document.getElementById('app');
+function avg(n){var t=S.sc[n];return Math.round(t.reduce(function(a,b){return a+b.v},0)/t.length)}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function go(v){S.view=v;draw()}
+function start(){S.sc={};PROF[S.prof].s.forEach(function(n){S.sc[n]=SUBJ[n].t.map(function(x){return{n:x[0],v:x[1]}})});S.tab='home';go('app')}
+function weakest(){var p=PROF[S.prof].s.slice().sort(function(a,b){return avg(a)-avg(b)});return p[0]}
+function pickProf(k){S.prof=k;S.uni=0;draw()}
+function pickUni(i){S.uni=+i;draw()}
+function tab(t){S.tab=t;S.quiz=null;draw()}
+function ans(i){var q=S.quiz;if(q.pick!==null)return;q.pick=i;q.res.push(i===SUBJ[q.sub].q[q.i][3]);draw()}
+function nextQ(){var q=S.quiz;q.pick=null;q.i++;if(q.i>=3){var pre=avg(q.sub);S.sc[q.sub].forEach(function(t,k){t.v=Math.round(t.v*0.6+(q.res[k]?100:0)*0.4)});q.done=true;q.pre=pre}draw()}
+function startQuiz(n){S.quiz={sub:n,i:0,pick:null,res:[],done:false};draw()}
+function iAns(p){S.it.tally[p]=(S.it.tally[p]||0)+1;S.it.i++;if(S.it.i>=IQ.length){var b=null;for(var k in S.it.tally){if(!b||S.it.tally[k]>S.it.tally[b])b=k}S.prof=b;S.uni=0;S.it={i:0,tally:{},found:true};S.view='pick'}draw()}
+function setFreq(f){S.freq=f;draw()}
+function head(){var P=PROF[S.prof],u=P.u[S.uni];return '<div class="brand">✨ univers.ge</div><div class="path card" style="margin-top:10px"><span>'+P.n+'</span><span class="sep">›</span><span>'+u[0]+'</span><span class="sep">›</span><span>'+u[1]+'</span></div>'}
+function tabs(){var T=[['home','პროგრესი'],['plan','გეგმა'],['test','ტესტი'],['rem','შეხსენებები']];return '<nav class="tabs">'+T.map(function(t){return '<button onclick="tab(\''+t[0]+'\')" aria-current="'+(S.tab===t[0])+'">'+t[1]+'</button>'}).join('')+'</nav>'}
+function vHome(){var w=weakest(),P=PROF[S.prof];var h='<div class="tip"><b>AI-ის რჩევა:</b> '+LOC[w]+' მეტი მუშაობაა საჭირო ('+avg(w)+'%). შემდეგი ტესტები ამ მიმართულებით მოეწყობა.</div><div class="stack bento">';
+P.s.forEach(function(n){var a=avg(n);h+='<div class="card sub"><div class="ring'+(a<55?' weak':'')+'" style="--p:'+a+'"><span>'+a+'%</span></div><div><b>'+n+'</b><br>'+S.sc[n].map(function(t){return '<span class="chip'+(t.v<55?' w':'')+'">'+t.n+' '+t.v+'%</span>'}).join('')+'</div></div>'});
+return h+'</div>'}
+function vPlan(){var all=[];PROF[S.prof].s.forEach(function(n){S.sc[n].forEach(function(t){all.push([n,t.n,t.v])})});all.sort(function(a,b){return a[2]-b[2]});
+var h='<p>გეგმა ავტომატურად იცვლება ტესტის შედეგების მიხედვით: ჯერ ყველაზე სუსტი თემებია.</p><ol class="plan">';
+for(var i=0;i<6;i++){h+='<li><b>'+DAYS[i]+'</b><span>'+all[i][0]+': '+all[i][1]+' <small>(ახლა '+all[i][2]+'%, 40 წთ)</small></span></li>'}
+return h+'<li><b>'+DAYS[6]+'</b><span>სრული საცდელი გამოცდა და კვირის შეჯამება</span></li></ol>'}
+function vTest(){var q=S.quiz;if(!q){return '<p>აირჩიე საგანი. თითოეული ტესტი 3 კითხვისგან შედგება და შედეგი თემების პროგრესს ცვლის.</p><div class="grid">'+PROF[S.prof].s.map(function(n){return '<button onclick="startQuiz(\''+n+'\')"><b>'+n+'</b><br><small>ახლა '+avg(n)+'%</small></button>'}).join('')+'</div>'}
+if(q.done){var c=q.res.filter(Boolean).length;return '<div class="card"><div class="big">'+c+' / 3</div><p>'+q.sub+': '+q.pre+'% → <b>'+avg(q.sub)+'%</b></p><p>'+(c===3?'შესანიშნავია! ეს საგანი გეგმაში უფრო დაბლა ჩამოიწევს.':'შეცდომიანი თემები გეგმის დასაწყისში გადავიდა და მეტ დროს მიიღებს.')+'</p><button class="pri" onclick="tab(\'plan\')">გეგმის ნახვა</button></div>'}
+var it=SUBJ[q.sub].q[q.i];var h='<small>'+q.sub+' · კითხვა '+(q.i+1)+' / 3 · თემა: '+it[0]+'</small><h2>'+esc(it[1])+'</h2><div class="stack">';
+it[2].forEach(function(o,k){var cl='';if(q.pick!==null){if(k===it[3])cl=' ok';else if(k===q.pick)cl=' no'}h+='<button class="opt'+cl+'" onclick="ans('+k+')">'+esc(o)+'</button>'});
+h+='</div>';if(q.pick!==null)h+='<div class="fx '+(q.res[q.i]?'good':'bad')+'">'+(q.res[q.i]?'<div class="chk"><svg viewBox="0 0 52 52" width="40" height="40" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="none" stroke="#10B981" stroke-width="3"/><path d="M14 27l8 8 16-17" fill="none" stroke="#10B981" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><b>სწორია! შესანიშნავი სამუშაო 🎉</b>':'<b>არასწორია. სწორი პასუხია: '+esc(it[2][it[3]])+'</b>')+'<p>'+esc(EXP[q.sub][q.i])+'</p></div><button class="pri" style="margin-top:12px" onclick="nextQ()">'+(q.i<2?'შემდეგი კითხვა':'შედეგის ნახვა')+'</button>';
+return h}
+function vRem(){var w=weakest();var m=S.freq==='daily'?'📚 „დღეს შენი '+GEN[w]+' ტესტის დროა. მზად ხარ?“':'🎯 „შენ 5 დღეა '+w+' არ გაგიკეთებია. გააგრძელე შენი სასწავლო გეგმა.“';
+return '<p>აირჩიე, რამდენად ხშირად გახსენებოთ სწავლა.</p><div class="grid">'+FREQ.map(function(f){return '<button class="opt'+(S.freq===f[0]?' sel':'')+'" onclick="setFreq(\''+f[0]+'\')">'+f[1]+'</button>'}).join('')+'</div><h2>შეტყობინების მაგალითი</h2><div class="note">'+m+'</div>'}
+function vApp(){var b={home:vHome,plan:vPlan,test:vTest,rem:vRem};return head()+tabs()+b[S.tab]()+'<p class="muted" style="margin-top:32px"><small>დემო ვერსია: AI-ის მაგივრად მზა მონაცემებია, საგნებისა და ფაკულტეტების სია საილუსტრაციოა.</small></p>'}
+function vStart0(){return '<div class="brand">✨ univers.ge</div><div class="hero3d" id="h3" aria-hidden="true"></div><h1>შენ ირჩევ პროფესიას, ჩვენ გეუბნებით, რა ისწავლო.</h1><p>პროფესიიდან საგნებამდე, სასწავლო გეგმამდე და ეროვნულის მსგავს ტესტებამდე ერთ აპლიკაციაში.</p><div class="stack" style="margin-top:20px"><button class="pri" onclick="go(\'pick\')">უკვე ვიცი, რა პროფესია მინდა</button><button onclick="S.it={i:0,tally:{}};go(\'interest\')">ჯერ არ ვიცი, მინდა ტესტი</button></div>'}
+function vPick(){var h='<div class="brand">✨ univers.ge</div><h1>'+(S.it.found?'ტესტის მიხედვით შენ შეიძლება გიხდებოდეს: '+PROF[S.prof].n:'რა პროფესია გინდა?')+'</h1><div class="grid">';
+for(var k in PROF){h+='<button class="opt'+(S.prof===k?' sel':'')+'" onclick="pickProf(\''+k+'\')">'+PROF[k].n+'</button>'}h+='</div>';
+if(S.prof){var P=PROF[S.prof];h+='<h2>უნივერსიტეტი და ფაკულტეტი</h2><select aria-label="უნივერსიტეტი" onchange="pickUni(this.value)">'+P.u.map(function(u,i){return '<option value="'+i+'"'+(i===S.uni?' selected':'')+'>'+u[0]+' — '+u[1]+'</option>'}).join('')+'</select><p style="margin-top:12px">საჭირო საგნები: <b>'+P.s.join(', ')+'</b></p><button class="pri" style="width:100%" onclick="start()">სასწავლო გეგმის შედგენა</button>'}
+return h}
+function vInterest(){var q=IQ[S.it.i];return '<div class="brand">✨ univers.ge</div><small>კითხვა '+(S.it.i+1)+' / '+IQ.length+'</small><h1 style="font-size:24px">'+q[0]+'</h1><div class="stack">'+q[1].map(function(o){return '<button onclick="iAns(\''+o[1]+'\')">'+o[0]+'</button>'}).join('')+'</div>'}
+var LK='';function draw(){var v={start:vStart,pick:vPick,interest:vInterest,app:vApp}[S.view];var k=S.view+S.tab+S.it.i+(S.quiz?(S.quiz.done?'d':S.quiz.i):'-');var ch=k!==LK;LK=k;A.className=ch?'anim':'';A.dataset.v=S.view;A.innerHTML=v();if(ch)window.scrollTo(0,0);stop3d();if(S.view==='start'){init3d();qzDraw()}if(!A.querySelector('.tg')){var tb=document.createElement('button');tb.className='tg fl';tb.onclick=toggleTheme;A.appendChild(tb)}themeBtns();fxCheck()}
+function jump(id){document.getElementById(id).scrollIntoView({behavior:'smooth'})}
+function demoAns(ok){var f=document.getElementById('fb');f.style.display='block';f.style.background=ok?'#D1FAE5':'#FEE2E2';if(ok)boom();f.innerHTML=ok?'<b>✅ სწორია!</b> დიდგორის ბრძოლა 1121 წლის 12 აგვისტოს გაიმართა: დავით აღმაშენებლის ჯარმა სელჩუკთა დიდ ლაშქარს სძლია.':'<b>❌ არასწორია.</b> 1089 წელს დავით აღმაშენებელი გამეფდა, 1122 წელს კი თბილისი გაათავისუფლა. დიდგორის ბრძოლა 1121 წელს მოხდა.'}
+function vStart(){return `<div class="lp"><div class="lp-h"><span class="brand">✨ univers.ge</span><button class="tg" onclick="toggleTheme()"></button><nav class="lp-nav"><button onclick="jump('features')">როგორ მუშაობს</button><button onclick="jump('subjects')">საგნები</button><button onclick="jump('demo')">გამოსცადე AI</button></nav><button class="pri" onclick="go('pick')">დაწყება</button></div>
+<div class="hero3d" id="h3" aria-hidden="true"></div>
+<span class="badge">✨ ეროვნული გამოცდებისთვის მომზადების ახალი სტანდარტი</span>
+<h1>univers.ge — აბიტურიენტის AI მწვრთნელი</h1>
+<p>მოემზადე ერთიანი ეროვნული გამოცდებისთვის პერსონალური გეგმით. აღმოაჩინე სუსტი მხარეები, გაიარე ეროვნულის მსგავსი ტესტები და მიიღე მყისიერი ახსნა.</p>
+<div class="hero-b"><button class="pri" onclick="go('pick')">დაიწყე უფასოდ</button><button onclick="S.it={i:0,tally:{}};go('interest')">ჯერ არ ვიცი პროფესია</button></div>
+<section id="features"><h2>რატომ univers.ge?</h2><p class="sub2">ჩვენი AI სისტემა მორგებულია თითოეული აბიტურიენტის ცოდნის დონეზე</p><div class="g3">
+<div class="card"><div class="ic">📊</div><h3>ინდივიდუალური პროგრამა</h3><p>ალგორითმი აანალიზებს შენს პასუხებს, პოულობს სუსტ თემებს და გიდგენს პერსონალურ სასწავლო გეგმას.</p></div>
+<div class="card"><div class="ic">💡</div><h3>შეცდომების დეტალური ახსნა</h3><p>არასწორი პასუხის შემთხვევაში AI მარტივ ენაზე გიხსნის, სად დაუშვი შეცდომა და როგორ ამოხსნა სწორად.</p></div>
+<div class="card"><div class="ic">📝</div><h3>გამოცდის სიმულაცია</h3><p>ივარჯიშე ეროვნული გამოცდების ფორმატისა და შეფასების კრიტერიუმების მიხედვით შექმნილი ტესტებით.</p></div></div></section>
+<section id="subjects"><h2>ხელმისაწვდომი საგნები</h2><p class="sub2">მოემზადე როგორც სავალდებულო, ისე არჩევით საგნებში</p><div class="pills"><span>📚 ქართული ენა და ლიტერატურა</span><span>🇬🇧 უცხოური ენა (ინგლისური)</span><span>📐 მათემატიკა</span><span>🏛️ ისტორია</span><span>🧬 ბიოლოგია</span><span>🌍 გეოგრაფია</span></div></section>
+<section id="demo"><h2>AI სასწავლო ტესტი</h2><p class="sub2">აირჩიე საგანი და გაიარე 3-კითხვიანი ტესტი. AI მინიშნებასაც მოგცემს და პასუხსაც აგიხსნის.</p><div class="card qz" id="qz"></div></section>
+<section id="demo0" hidden><h2>გამოსცადე AI მწვრთნელი ახლავე</h2><p class="sub2">უპასუხე სატესტო კითხვას და ნახე, როგორ გეხმარება სისტემა</p><div class="card demo"><p style="font-weight:700">კითხვა (ისტორია): რომელ წელს მოხდა დიდგორის ბრძოლა?</p><button class="qo" onclick="demoAns(false)">ა) 1089 წელს</button><button class="qo" onclick="demoAns(true)">ბ) 1121 წელს</button><button class="qo" onclick="demoAns(false)">გ) 1122 წელს</button><div id="fb"></div></div></section>
+<div class="endcta"><h3>მზად ხარ სტუდენტობისთვის?</h3><p>დაიწყე მომზადება დღესვე და მიაღწიე სასურველ შედეგს ეროვნულ გამოცდებზე.</p><button class="pri" onclick="go('pick')">დაიწყე ახლავე</button></div><div class="ft">✨ univers.ge © 2026 · აბიტურიენტის AI მწვრთნელი</div></div>`}
+var EXP={
+'ქართული':['„წიგნმა“ მოთხრობით ბრუნვაშია: დაბოლოება -მა გვიჩვენებს მოქმედების შემსრულებელს. სახელობითი იქნებოდა „წიგნი“.','„ვისწავლი“ მომავალი დროის ფორმაა (მე ვისწავლი). აწმყოში იქნებოდა „ვსწავლობ“.','„ვეფხისტყაოსანი“ შოთა რუსთაველს ეკუთვნის, XII საუკუნეში, თამარ მეფის ეპოქაში დაიწერა. ილია ჭავჭავაძის ნაწარმოებია, მაგალითად, „ოთარაანთ ქვრივი“, ხოლო ვაჟა-ფშაველასი „გველისმჭამელი“.'],
+'ინგლისური':['he/she/it-ის შემდეგ აწმყო მარტივ დროში ზმნას ემატება -s ან -es, ამიტომ სწორია „she goes“.','არარეალური პირობის (second conditional) წესია: If + წარსული, would + ზმნა. ამ დროს „to be“ ყველა პირში „were“-ა: If I were rich.','„large“ ნიშნავს დიდს, ამიტომ „big“-ის სინონიმია. „tiny“ პირიქით, პატარას ნიშნავს.'],
+'ისტორია':['ლეგენდის მიხედვით, V საუკუნეში მეფე ვახტანგ გორგასალმა დააარსა თბილისი ცხელი წყლის წყაროებთან.','თამარ მეფის მეფობის დროს (1184–1213) საქართველომ ძლიერების მწვერვალს მიაღწია, ამიტომ ამ პერიოდს ოქროს ხანას უწოდებენ. დავით აღმაშენებელი 1089–1125 წლებში მეფობდა.','დემოკრატიული რესპუბლიკა 1918 წლის 26 მაისს გამოცხადდა. 1921 წელს ქვეყანა წითელმა არმიამ დაიკავა, ხოლო 1991 წელს დამოუკიდებლობა აღდგა.'],
+'მათემატიკა':['2x + 6 = 14 → 2x = 14 − 6 = 8 → x = 4.','200-ის 15% არის 200 × 0,15 = 30.','12 × 12 = 144, ამიტომ √144 = 12.'],
+'ბიოლოგია':['მიტოქონდრიაში იწარმოება უჯრედის ენერგია (ATP), ამიტომ მას „ენერგეტიკულ სადგურს“ უწოდებენ.','ადამიანის სხეულის უჯრედში 23 წყვილი, ანუ 46 ქრომოსომაა.','ფოტოსინთეზი ქლოროპლასტებში მიმდინარეობს, რადგან იქ არის ქლოროფილი, რომელიც სინათლეს შთანთქავს.'],
+'ქიმია':['წყლის ფორმულაა H2O: ორი წყალბადის და ერთი ჟანგბადის ატომი. CO2 ნახშირორჟანგია, NaCl კი სუფრის მარილი.','Na ნატრიუმის სიმბოლოა (ლათინურად natrium).','pH 7 ნეიტრალურ გარემოს ნიშნავს. 7-ზე ნაკლები მჟავაა, 7-ზე მეტი კი ტუტე.']};
+function fxCheck(){var q=S.quiz;if(S.view!=='app'||S.tab!=='test'||!q)return;if(q.done?q.res.every(Boolean):(q.pick!==null&&q.res[q.i]))boom()}
+function boom(){if(window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+var c=document.createElement('canvas'),x=c.getContext('2d'),W=c.width=window.innerWidth,H=c.height=window.innerHeight;
+c.style.cssText='position:fixed;inset:0;z-index:50;pointer-events:none';document.body.appendChild(c);
+var col=['#4F46E5','#10B981','#F59E0B','#EC4899','#38BDF8'],P=[],i,t0=null;
+for(i=0;i<110;i++)P.push({x:W/2,y:H*.62,vx:(Math.random()-.5)*14,vy:-Math.random()*14-5,s:6+Math.random()*7,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:col[i%5]});
+(function f(t){if(!t0)t0=t;var e=t-t0;x.clearRect(0,0,W,H);P.forEach(function(p){p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.vx*=.99;p.r+=p.vr;x.save();x.globalAlpha=Math.max(0,1-e/1800);x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});
+if(e<1800)requestAnimationFrame(f);else c.remove()})(performance.now())}
+function themeBtns(){var d=document.documentElement.dataset.theme==='dark';document.querySelectorAll('.tg').forEach(function(b){b.textContent=d?'☀️':'🌙';b.setAttribute('aria-label',d?'ნათელი რეჟიმი':'მუქი რეჟიმი')})}
+function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('mz-theme',t)}catch(e){}themeBtns();if(window.skyRedraw)skyRedraw()}
+function toggleTheme(){setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')}
+(function(){var t=null;try{t=localStorage.getItem('mz-theme')}catch(e){}if(!t)t=window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.dataset.theme=t})();
+var QZ={
+'ისტორია':{q:[
+{t:'ძველი საქართველო',q:'რომელი სახელმწიფო არსებობდა ძველ დროში დასავლეთ საქართველოს ტერიტორიაზე?',o:['კოლხეთი','იბერია (ქართლი)','ალბანეთი','ურარტუ'],c:0,h:'ამ ქვეყანას უკავშირდება არგონავტების მითი ოქროს საწმისზე.',e:['კოლხეთი სწორია: ეს იყო დასავლეთ საქართველოში არსებული ძველი სახელმწიფო, რომელსაც არგონავტების მითიც უკავშირდება.','იბერია (ქართლი) აღმოსავლეთ საქართველოს სამეფო იყო და არა დასავლეთისა.','ალბანეთი კავკასიის აღმოსავლეთით, დღევანდელი აზერბაიჯანის ტერიტორიაზე მდებარეობდა.','ურარტუ სამხრეთით, დღევანდელი სომხეთისა და აღმოსავლეთ თურქეთის ტერიტორიაზე იყო.']},
+{t:'შუა საუკუნეების საქართველო',q:'რომელ წელს გაიმართა დიდგორის ბრძოლა?',o:['1089','1121','1122','1184'],c:1,h:'ბრძოლა თბილისის გათავისუფლებამდე ერთი წლით ადრე მოხდა.',e:['1089 დავით აღმაშენებლის გამეფების წელია და არა დიდგორის ბრძოლის.','1121 წელს, 12 აგვისტოს, დავით აღმაშენებლის ჯარმა დიდგორთან სელჩუკთა ლაშქარი დაამარცხა.','1122 წელს დავით აღმაშენებელმა თბილისი გაათავისუფლა, ეს დიდგორის ბრძოლის შემდგომი მოვლენაა.','1184 წელი თამარ მეფის გამეფების თარიღია.']},
+{t:'მსოფლიო ისტორია',q:'რომელ წელს დაიწყო მეორე მსოფლიო ომი?',o:['1914','1939','1941','1945'],c:1,h:'გერმანიამ სექტემბერში პოლონეთს თავს დაესხა.',e:['1914 პირველი მსოფლიო ომის დაწყების წელია.','1939 წლის 1 სექტემბერს გერმანიის თავდასხმით პოლონეთზე დაიწყო მეორე მსოფლიო ომი.','1941 წელს გერმანიამ საბჭოთა კავშირზე დაიწყო თავდასხმა, მაგრამ ომი ამ დროს უკვე მიმდინარეობდა.','1945 ომის დასრულების წელია.']}]},
+'ინგლისური ენა':{q:[
+{t:'პირობითი წინადადებები',q:'If she ___ harder, she would pass the exam.',o:['studied','studies','had studied','will study'],c:0,h:'მეორე ტიპის პირობით წინადადებაში გამოიყენება: If + Past Simple, would + ზმნა.',e:['studied სწორია: If + Past Simple და მეორე ნაწილში would ქმნის არარეალურ პირობას აწმყოში.','studies აწმყო დროა და არ ერგება would-ს მეორე ნაწილში.','had studied (Past Perfect) მესამე ტიპისთვისაა და მეორე ნაწილში would have passed დასჭირდებოდა.','will study მომავალია, ხოლო if-ის შემდეგ ასეთ წინადადებაში will არ გამოიყენება.']},
+{t:'Present Perfect: since და for',q:'She has lived in Tbilisi ___ 2015.',o:['for','since','during','ago'],c:1,h:'since კონკრეტულ დროის მომენტს ასახელებს (წელი, თარიღი), for კი ხანგრძლივობას (ათი წელი).',e:['for ხანგრძლივობას უკავშირდება (for ten years), წელთან ის არ გამოიყენება.','since სწორია: 2015 კონკრეტული წელია, ამიტომ Present Perfect-თან since გვჭირდება.','during გარკვეული მონაკვეთის განმავლობაში მომხდარ მოვლენას აღნიშნავს და ამ წინადადებაში არ ერგება.','ago Past Simple-თან გამოიყენება (ten years ago) და 2015-ის წინ არ დგას.']},
+{t:'სიტყვათა მარაგი',q:'Choose the word closest in meaning to “reluctant”.',o:['eager','unwilling','generous','careful'],c:1,h:'reluctant იმას ნიშნავს, რომ რაღაცის გაკეთება არ გინდა.',e:['eager პირიქით, მოუთმენელს და მონდომებულს ნიშნავს.','unwilling სწორია: reluctant და unwilling ორივე ნიშნავს, რომ ადამიანს რაღაცის გაკეთება არ სურს.','generous გულუხვს ნიშნავს და სხვა მნიშვნელობისაა.','careful ფრთხილს ნიშნავს და reluctant-ის სინონიმი არ არის.']}]}};
+var Q={sub:null,i:0,a:[null,null,null],hs:[false,false,false],think:false};
+function qzScore(){var n=0;QZ[Q.sub].q.forEach(function(q,i){if(Q.a[i]===q.c)n++});return n}
+function qzPick(s){Q={sub:s,i:0,a:[null,null,null],hs:[false,false,false],think:false};qzDraw()}
+function qzBack(){Q.sub=null;Q.think=false;qzDraw()}
+function qzHint(){Q.hs[Q.i]=true;qzDraw()}
+function qzPrev(){if(Q.think||Q.i<1)return;Q.i--;qzDraw()}
+function qzNext(){if(Q.think)return;Q.i++;if(Q.i>=3&&qzScore()===3)boom();qzDraw()}
+function qzAns(k){if(Q.a[Q.i]!==null)return;Q.a[Q.i]=k;Q.think=true;qzDraw();var sub=Q.sub,i=Q.i;setTimeout(function(){if(Q.sub!==sub||Q.i!==i)return;Q.think=false;if(k===QZ[sub].q[i].c)boom();qzDraw()},500)}
+function qzDraw(){var el=document.getElementById('qz');if(!el)return;var h='';
+if(!Q.sub){h='<div class="subs"><button onclick="qzPick(\'ისტორია\')">🏛️ ისტორია</button><button onclick="qzPick(\'ინგლისური ენა\')">🇬🇧 ინგლისური ენა</button></div>'}
+else{h='<button class="bk" onclick="qzBack()">← საგნების არჩევაზე დაბრუნება</button>';
+if(Q.i>=3){var sc=qzScore(),m=[];QZ[Q.sub].q.forEach(function(q,j){if(Q.a[j]!==q.c&&m.indexOf(q.t)<0)m.push(q.t)});
+h+='<div class="qh"><b>'+Q.sub+'</b><span>3/3</span></div><div class="pg"><i style="width:100%"></i></div><div class="score">'+sc+'/3</div><div class="rec"><b>🤖 AI მწვრთნელის რეკომენდაცია:</b> '+(sc===3?'შესანიშნავია! სამივე თემა კარგად იცი. შემდეგ ეტაპზე სცადე რთული დონის კითხვები და სრული საცდელი გამოცდა.':'გაიმეორე თემები: <b>'+m.join(', ')+'</b>. ჯერ წაიკითხე წესი ან მოვლენის კონტექსტი, მერე ამოხსენი მსგავსი კითხვები.')+'</div><div class="acts"><button class="pri" onclick="qzPick(Q.sub)">თავიდან დაწყება</button><button onclick="qzBack()">სხვა საგნის არჩევა</button></div>'}
+else{var q=QZ[Q.sub].q[Q.i],pk=Q.a[Q.i],done=pk!==null,fin=done&&!Q.think,L=['ა','ბ','გ','დ'];
+h+='<div class="qh"><b>'+Q.sub+'</b><span>'+(Q.i+1)+'/3</span></div><div class="pg" role="progressbar" aria-valuemin="0" aria-valuemax="3" aria-valuenow="'+(Q.i+1)+'"><i class="'+(done?'':'a')+'" style="width:'+((Q.i+1)/3*100)+'%"></i></div><h3>'+esc(q.q)+'</h3>';
+q.o.forEach(function(o,k){var c='';if(done&&Q.think)c=k===pk?' sel':'';else if(fin){if(k===q.c)c=' ok';else if(k===pk)c=' no'}h+='<button class="qo'+c+'" '+(done?'disabled':'onclick="qzAns('+k+')"')+'>'+L[k]+') '+esc(o)+'</button>'});
+h+='<button class="hbtn" onclick="qzHint()" '+(done||Q.hs[Q.i]?'disabled':'')+'>💡 AI მინიშნება</button>';
+if(Q.hs[Q.i])h+='<div class="hbox"><b>💡 მინიშნება:</b> '+esc(q.h)+'</div>';
+if(Q.think)h+='<div class="think" role="status"><span class="spin"></span>AI აანალიზებს პასუხს...</div>';
+if(fin){var ok=pk===q.c;h+='<div class="fx '+(ok?'good':'bad')+'">'+(ok?'<div class="chk"><svg viewBox="0 0 52 52" width="40" height="40" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="none" stroke="#10B981" stroke-width="3"/><path d="M14 27l8 8 16-17" fill="none" stroke="#10B981" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><b>სწორია! 🎉</b><p>'+esc(q.e[q.c])+'</p>':'<b>არასწორია. სწორი პასუხია: '+esc(q.o[q.c])+'</b><p>'+esc(q.e[pk])+' '+esc(q.e[q.c])+'</p>')+'</div>'}
+if(Q.i>0||fin)h+='<div class="nav2">'+(Q.i>0?'<button class="prv" onclick="qzPrev()"'+(Q.think?' disabled':'')+'>← წინა კითხვა</button>':'')+(fin?'<button class="pri" onclick="qzNext()">'+(Q.i<2?'შემდეგი კითხვა →':'შედეგის ნახვა')+'</button>':'')+'</div>'}}
+el.innerHTML=h}
+var R3=null;
+function stop3d(){if(R3){cancelAnimationFrame(R3.id);window.removeEventListener('pointermove',R3.mv);try{R3.r.dispose()}catch(e){}R3=null}}
+function init3d(){var el=document.getElementById('h3');if(!el||!window.THREE)return;try{
+var T=THREE,w=el.clientWidth||320,h=el.clientHeight||260,teal=0x4f46e5,amber=0x10b981,i;
+var sc=new T.Scene(),cam=new T.PerspectiveCamera(45,w/h,.1,100);cam.position.z=7.5;
+var r=new T.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(window.devicePixelRatio||1,2));r.setSize(w,h);el.appendChild(r.domElement);
+var g=new T.Group();sc.add(g);
+var core=new T.Mesh(new T.IcosahedronGeometry(1.4,1),new T.MeshStandardMaterial({color:teal,flatShading:true,metalness:.3,roughness:.35}));g.add(core);
+var wire=new T.Mesh(new T.IcosahedronGeometry(1.9,1),new T.MeshBasicMaterial({color:amber,wireframe:true,transparent:true,opacity:.5}));g.add(wire);
+var ring=new T.Mesh(new T.TorusGeometry(2.7,.015,8,120),new T.MeshBasicMaterial({color:teal,transparent:true,opacity:.6}));ring.rotation.x=Math.PI/2;g.add(ring);
+var orbs=[];for(i=0;i<6;i++){var o=new T.Mesh(new T.SphereGeometry(.17,16,16),new T.MeshStandardMaterial({color:i%2?amber:0xffffff,emissive:i%2?amber:teal,emissiveIntensity:.6}));g.add(o);orbs.push(o)}
+var pts=[],pg=new T.BufferGeometry();for(i=0;i<160;i++){pts.push((Math.random()-.5)*14,(Math.random()-.5)*7,(Math.random()-.5)*6)}
+pg.setAttribute('position',new T.Float32BufferAttribute(pts,3));var pp=new T.Points(pg,new T.PointsMaterial({color:amber,size:.045}));sc.add(pp);
+sc.add(new T.AmbientLight(0xffffff,.65));var l=new T.DirectionalLight(0xffffff,1);l.position.set(3,4,5);sc.add(l);
+var mx=0,my=0,mv=function(e){mx=e.clientX/window.innerWidth-.5;my=e.clientY/window.innerHeight-.5};window.addEventListener('pointermove',mv);
+var rm=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+function f(t){t*=.001;if(!rm){core.rotation.y=t*.4;core.rotation.x=t*.2;wire.rotation.y=-t*.25;wire.rotation.z=t*.15;pp.rotation.y=t*.03;core.scale.setScalar(1+Math.sin(t*1.5)*.04);
+orbs.forEach(function(o,k){var a=t*.6+k*Math.PI/3;o.position.set(Math.cos(a)*2.7,Math.sin(a*1.6)*1.1,Math.sin(a)*2.7)})}
+g.rotation.y+=(mx*1.4-g.rotation.y)*.05;g.rotation.x+=(my*.9-g.rotation.x)*.05;r.render(sc,cam);R3.id=requestAnimationFrame(f)}
+R3={r:r,mv:mv,id:0};R3.id=requestAnimationFrame(f)}catch(e){}}
+A.addEventListener('pointermove',function(e){var c=e.target.closest&&e.target.closest('.card');if(!c)return;var b=c.getBoundingClientRect(),x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;c.style.transform='perspective(700px) rotateX('+(-y*6)+'deg) rotateY('+(x*8)+'deg)'});
+A.addEventListener('pointerout',function(e){var c=e.target.closest&&e.target.closest('.card');if(c)c.style.transform=''});
+(function(){
+var cv=document.createElement('canvas');cv.setAttribute('aria-hidden','true');cv.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none';
+document.body.insertBefore(cv,document.body.firstChild);
+var x=cv.getContext('2d'),W=0,H=0,S=[],C=[],rm=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+function seed(){var q=7;function r(){q=(q*16807)%2147483647;return (q-1)/2147483646}
+S=[];var n=Math.round(W*H/5200),i;for(i=0;i<n;i++)S.push({x:r(),y:r(),z:r()*1.3+.5,p:r()*6.28,g:r()<.2});
+C=[];[[.1,.16],[.76,.1],[.6,.56],[.18,.7],[.88,.8],[.42,.3]].forEach(function(o){var pts=[],px=o[0],py=o[1],k=5+Math.floor(r()*3),j;for(j=0;j<k;j++){pts.push([px,py]);px+=(r()-.3)*.07;py+=(r()-.5)*.09}C.push(pts)})}
+function size(){var d=Math.min(window.devicePixelRatio||1,2);W=window.innerWidth;H=window.innerHeight;cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0);seed()}
+function f(t){var d=document.documentElement.dataset.theme==='dark';x.clearRect(0,0,W,H);
+var st=d?'255,255,255':'49,46,129',gd=d?'255,214,120':'99,102,241',ln=d?'255,255,255':'67,56,202',k=d?1:1.35;
+S.forEach(function(s){var a=rm?.85:.6+.4*Math.sin(t*.0013*s.z+s.p);x.beginPath();x.fillStyle='rgba('+(s.g?gd:st)+','+Math.max(.2,a)+')';x.arc(s.x*W,s.y*H,s.z*k,0,6.283);x.fill()});
+C.forEach(function(p){x.strokeStyle='rgba('+ln+','+(d?.3:.32)+')';x.lineWidth=1;x.beginPath();p.forEach(function(q,i){if(i)x.lineTo(q[0]*W,q[1]*H);else x.moveTo(q[0]*W,q[1]*H)});x.stroke();
+p.forEach(function(q){x.beginPath();x.fillStyle=d?'rgba(255,236,170,.95)':'rgba(67,56,202,.9)';x.arc(q[0]*W,q[1]*H,2.5,0,6.283);x.fill()})});
+if(!rm)requestAnimationFrame(f)}
+window.skyRedraw=function(){if(rm)f(0)};
+window.addEventListener('resize',function(){size();if(rm)f(0)});
+size();f(0)})();
+draw();
+</script>
+</body>
+</html>
